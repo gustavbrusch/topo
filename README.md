@@ -1,58 +1,85 @@
 # Topo
 
-Harness do Topo, um diário pessoal de musculação e calistenia. A fase atual é de preparação de ambiente. O produto planejado usa Kotlin no Android, Python com FastAPI no backend e SQLite local para treino offline.
+Diário de treino para Android que reúne musculação e calistenia, funciona sem internet e mostra quando é hora de avançar. O nome vem do topo da faixa de repetições: quando todas as séries chegam lá, o aplicativo sugere o próximo passo.
 
-## Comece pela preparação
+![Quatro telas do Topo: início, registro da barra assistida, remada com os dois lados e aviso de topo completo com sugestão de 62,5 kg](docs/imagens/treino.png)
 
-- [Ambiente e ferramentas](docs/AMBIENTE.md) explica como verificar dependências e recriar o ambiente isolado.
-- [Composição de exercícios](docs/COMPOSICAO.md) descreve os atributos reutilizáveis e os cenários para a futura implementação.
-- [Orientações para desenvolvimento](AGENTS.md) registra as decisões para sessões futuras.
+> **Estado do projeto:** em especificação. As regras e as telas estão definidas, e um laboratório testa o modelo de dados. O aplicativo Android e o backend ainda não foram construídos, então não há APK para instalar.
 
-No PowerShell, use `.\verificar-ambiente.ps1` para diagnosticar a máquina. Os exemplos a seguir pertencem ao laboratório anterior em TypeScript. Ainda não há servidor do produto, telas Kotlin ou projeto Gradle.
+## Como funciona
 
-## Experimentar no Windows
+Cada exercício tem uma meta em séries e faixa, como 3 × 8–12 com 60 kg, e um próximo passo escolhido por você.
 
-Abra **iniciar.cmd** para usar o menu interativo. Na primeira vez o catálogo estará vazio. O arquivo procura o Node.js incluído no ambiente de desenvolvimento desta máquina e, se não o encontrar, usa o Node.js 24 ou superior disponível no PATH. Não há dependências para baixar.
+| No treino | O que o Topo sugere |
+| --- | --- |
+| Supino 3 × 8–12 com 60 kg. Fez 12, 12, 12 | Subir para 62,5 kg e voltar a mirar 8 ou mais |
+| Mesmo supino. Fez 12, 12, 10 | Manter 60 kg |
+| Barra assistida 3 × 5–8 com 20 kg de ajuda. Fez 8, 8, 8 | Reduzir a ajuda para 15 kg |
+| Prancha 3 × 20–40 s. Fez 40, 40, 40 | Passar para a próxima variação |
 
-No PowerShell, a partir da pasta do projeto, também há duas opções rápidas.
+Os valores são ilustrativos, não recomendações de treino. A sugestão sempre explica o motivo e só vale depois que você confirma.
 
-```powershell
-.\iniciar.cmd demo
-.\iniciar.cmd testes
-```
+## O que está planejado
 
-A demonstração usa dados fictícios em memória. Os testes usam bancos isolados. O menu normal salva cada série em **data/laboratorio.sqlite** e retoma a sessão aberta na próxima execução. Não há backup automático, criptografia adicional ou sincronização. Use dados de teste.
+- **Variações sem repetir cadastro.** Uma flexão com pés elevados, mãos em diamante e carga nasce da flexão tradicional em uma única etapa.
+- **Registro fiel ao treino.** Carga, elástico, contrapeso, isometria, séries de aquecimento e os dois lados em exercícios unilaterais.
+- **Histórico preservado.** Editar um exercício não reescreve treinos antigos, e uma correção mantém o valor original.
+- **Perfis no aparelho.** Várias pessoas podem usar o mesmo celular, com PIN opcional, sem conta nem login.
+- **Peso, medidas e resumo dos treinos**, sem que o peso corporal bloqueie um avanço.
+- **Dados locais em SQLite**, com cópia para exportar e restaurar.
 
-Com Node.js 24+ no PATH, os comandos abaixo são equivalentes e incluem um modo interativo descartável.
+![Quatro telas do Topo: perfil com resumo de oito semanas, gráfico de peso e medidas, registro de medidas e dados do perfil](docs/imagens/perfil.png)
 
-```powershell
+## Tecnologia
+
+| Parte | Escolha | Situação |
+| --- | --- | --- |
+| Aplicativo | Kotlin no Android, com SQLite no aparelho | A construir |
+| Backend | Python com FastAPI, para distribuir um catálogo opcional | A construir |
+| Laboratório | TypeScript no Node.js 24, com SQLite | Funcionando, com 17 testes |
+| Design | Penpot, com marca, componentes e 22 telas | Pronto para importar |
+
+O registro do treino não depende do servidor. Jetpack Compose e Room são propostas para a etapa móvel.
+
+## Experimente o laboratório
+
+É preciso ter o Node.js 24 ou superior. Não há pacotes para instalar.
+
+```sh
+git clone https://github.com/gustavbrusch/topo.git
+cd topo
 node scripts/demo.ts
-node --test tests/harness.test.ts
-node scripts/lab.ts
-node scripts/lab.ts --temporario
+node --test tests/harness.test.ts estudos/heranca/modelo.test.ts
 ```
 
-## Primeiro experimento
+A demonstração usa dados fictícios em memória. O [guia do laboratório](docs/LABORATORIO.md) traz o menu interativo e um roteiro passo a passo.
 
-1. Escolha **2** e crie “Barra fixa” com `calistenia`, `reps` e equipamento “Barra”. Use Enter para aceitar padrões.
-2. Escolha **3**, informe o ID da barra e digite “Barra assistida”. Troque a medida para `assistida` e o equipamento para “Barra + elástico”.
-3. Em **5**, escolha a variação, digite M e defina 16 repetições no total.
-4. Em **6**, abra uma sessão. Use **7** três vezes para registrar 6, 5 e 4 repetições na variação. Informe o mesmo elástico E1 e marque a execução fictícia como `boa`. Encerre com **8**.
-5. Repita com 6, 5 e 5. Mantenha a mesma configuração e o mesmo peso corporal informado, ou deixe ambos os pesos em branco.
-6. Em **5**, confira a sugestão de 17. Enter mantém a meta em 16. A aceita 17. M define qualquer outra meta positiva.
-7. Confira **4** para cada ID. A barra livre continua sem séries. Troque E1 por E2 em outra sessão e confira por que a sugestão fica suspensa.
+Para navegar pelas telas, importe [design/topo.penpot](design/topo.penpot) no [Penpot](https://penpot.app) e abra o modo de visualização. O arquivo inclui também uma versão clara anterior. Ele é uma cópia de 27 de dezembro de 2026 e não acompanha edições feitas no Penpot.
 
-## Mapa do projeto
+## Documentação
 
-- [Produto e roteiro](docs/PRODUTO.md) registra o que foi definido e as decisões provisórias.
-- [Modelo SQLite](docs/SQLITE.md) explica as relações, invariantes e consultas.
-- [Cadastro e derivação](docs/DERIVACAO.md) descreve o fluxo e os critérios de aceite.
-- [Regra de evolução](docs/EVOLUCAO.md) especifica quando avançar a carga ou a variação. Ainda não foi implementada.
-- [Registro de séries](docs/REGISTRO.md) especifica isometria com resistência, lados, tentativas e correções. Ainda não foi implementada.
-- [Perfil e métricas](docs/PERFIL.md) registra a identificação por perfis no aparelho e os dados pessoais.
-- [Arquivo de design](design/topo.penpot) reúne a marca, os componentes e 22 telas para importar no Penpot, além da versão clara anterior com 8 telas, em páginas separadas. É uma cópia de 27 de dezembro de 2026 e não acompanha edições feitas no Penpot.
-- [Configuração do Claude Code](.claude/settings.json) protege arquivos sensíveis e roda os testes do laboratório. As skills e o agente estão descritos no guia de manutenção.
-- [Guia de manutenção](AGENTS.md) orienta a próxima sessão de desenvolvimento.
-- [Migração inicial](db/001.sql), [operações](src/store.ts), [regra de evolução](src/progression.ts) e [testes](tests/harness.test.ts) formam a especificação executável.
+**Regras aprovadas**
+- [Regra de evolução](docs/EVOLUCAO.md): quando avançar carga, altura ou exercício
+- [Registro de séries](docs/REGISTRO.md): lados, isometria, tentativas e correções
+- [Composição de exercícios](docs/COMPOSICAO.md): como combinar características em uma variação
+- [Perfil e métricas](docs/PERFIL.md): perfis, medidas e cópia dos dados
 
-A edição por revisão está disponível na função `edit` e nos testes. O menu atual cobre criação e derivação. Ainda não há APK nem validação no dispositivo.
+**Projeto e dados**
+- [Produto e roteiro](docs/PRODUTO.md): decisões e próximas entregas
+- [Modelo SQLite](docs/SQLITE.md) e [migração inicial](db/001.sql)
+- [Cadastro e derivação](docs/DERIVACAO.md) e o [estudo de herança](estudos/heranca/README.md)
+
+**Desenvolvimento**
+- [Ambiente e ferramentas](docs/AMBIENTE.md): preparação no Windows e diagnóstico
+- [Guia de manutenção](AGENTS.md): contratos do projeto e configuração do Claude Code
+
+## Próximos passos
+
+1. Cadastro no Android, com busca e criação de variações
+2. Registro do treino, com recuperação após fechar o aplicativo
+3. Exportação e restauração dos dados
+4. Metas por faixa e sugestões de avanço
+
+## Licença
+
+Ainda não há licença definida. O código está visível para consulta, mas isso não concede permissão de uso, cópia ou distribuição.
