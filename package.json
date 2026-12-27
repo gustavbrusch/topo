@@ -1,0 +1,10 @@
+{
+  "name": "treino-local",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "node --test tests/harness.test.ts",
+    "demo": "node scripts/demo.ts"
+  }
+}
