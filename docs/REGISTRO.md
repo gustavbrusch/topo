@@ -1,6 +1,6 @@
 # Registro de séries • especificação
 
-**Estado** — especificação aprovada pelo usuário em 27 de dezembro de 2026. Nada foi implementado. O laboratório continua com as limitações listadas em [Regra de evolução](EVOLUCAO.md).
+**Estado** — especificação aprovada pelo usuário em 27 de dezembro de 2026, já com os ajustes da [arquitetura de dados](ARQUITETURA.md). Nada foi implementado. O laboratório continua com as limitações listadas em [Regra de evolução](EVOLUCAO.md).
 
 ## Objetivo
 
@@ -10,6 +10,9 @@ Registrar o que aconteceu no treino, inclusive isometria com peso, exercícios u
 
 - Em exercício unilateral, uma série reúne os **dois lados** e conta como uma única série.
 - O **lado mais fraco** decide o avanço.
+- Trocar **pegada, equipamento ou outra característica** de um exercício com histórico cria uma variação.
+- Um **treino encerrado** pode ser removido e recuperado.
+- O treino conta no **dia em que começou**.
 - Nesta etapa o registro é apenas documentado, sem mudança de código.
 
 ## Regras complementares
@@ -47,7 +50,13 @@ Estas regras foram sugeridas durante a análise e aprovadas pelo usuário.
 15. Corrigir o texto de um exercício não interrompe o treino aberto, que continua com a revisão do início. O texto novo vale a partir do próximo treino.
 16. Os elásticos vêm de uma lista do usuário, cada um com identidade própria. Renomear um elástico não muda o histórico.
 17. Na comparação de configurações, maiúsculas, minúsculas e espaços repetidos não fazem diferença.
-18. A medida ou o tipo de resistência só pode mudar em um exercício sem histórico. Com histórico, o aplicativo oferece criar uma variação.
+18. Medida, resistência, lateralidade, equipamento, pegada e as demais características só podem mudar em um exercício sem histórico. Com histórico, o aplicativo cria uma variação, e o exercício antigo mantém histórico e meta.
+
+### Treino
+
+19. O treino conta no dia em que começou, pelo horário do celular naquele momento. Esse dia não muda depois.
+20. Só um treino encerrado pode ser removido. Ele sai do histórico, do resumo e das sugestões, mas continua recuperável.
+21. Remover ou recuperar um treino recalcula a sugestão. Uma meta já aceita não muda sozinha.
 
 ## Efeito na regra de evolução
 
@@ -86,7 +95,11 @@ Os valores são ilustrativos, não recomendações de treino. Salvo indicação 
 | Corrigir a instrução do supino entre duas séries | Continuar o exercício na mesma sessão |
 | Renomear o elástico E1 para “Vermelho” | Continuar tratando como o mesmo elástico |
 | “Pegada pronada” e “pegada pronada” | Tratar como a mesma configuração |
-| Mudar barra fixa de repetições para carga, já com histórico | Oferecer a criação de uma variação |
+| Mudar barra fixa de repetições para carga, já com histórico | Criar uma variação |
+| Trocar a pegada de uma barra já treinada | Criar uma variação. A barra antiga mantém histórico e meta |
+| Treino iniciado às 23h30 de domingo e encerrado à 0h40 de segunda | Contar no domingo |
+| Remover um treino de teste já encerrado | Sair do histórico, do resumo e das sugestões. Poder recuperar |
+| Remover um treino cuja sugestão já foi aceita | Manter a meta aceita |
 
 ## Alternativas consideradas
 
@@ -98,8 +111,8 @@ Os valores são ilustrativos, não recomendações de treino. Salvo indicação 
 
 ## Diferenças em relação ao laboratório
 
-O [modelo SQLite v1](SQLITE.md) une medida e resistência em um só campo, exige valores maiores que zero, guarda o elástico como texto e impede alterar séries. Atender a esta especificação exigirá uma migração numerada que preserve os registros existentes, quando a implementação for solicitada. Os exemplos acima devem virar testes nesse momento.
+O [modelo SQLite v1](SQLITE.md) une medida e resistência em um só campo, exige valores maiores que zero, guarda o elástico como texto e impede alterar séries. O Android começará com um esquema próprio, descrito em [Arquitetura de dados e API](ARQUITETURA.md), sem migrar o banco do laboratório. Os exemplos acima devem virar testes quando a implementação for solicitada.
 
 ## Fora do escopo
 
-Acrescentar uma série esquecida a um treino encerrado, tempo de descanso, esforço percebido e metas diferentes por lado.
+Descartar um treino aberto por engano, que ainda precisa de regra. Acrescentar uma série esquecida a um treino encerrado, tempo de descanso, esforço percebido e metas diferentes por lado.

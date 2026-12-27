@@ -66,6 +66,7 @@ Para navegar pelas telas, importe [design/topo.penpot](design/topo.penpot) no [P
 
 **Projeto e dados**
 - [Produto e roteiro](docs/PRODUTO.md): decisões e próximas entregas
+- [Arquitetura de dados e API](docs/ARQUITETURA.md): banco do Android, aprovado, e contratos da API, em proposta
 - [Modelo SQLite](docs/SQLITE.md) e [migração inicial](db/001.sql)
 - [Cadastro e derivação](docs/DERIVACAO.md) e o [estudo de herança](estudos/heranca/README.md)
 

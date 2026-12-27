@@ -8,7 +8,7 @@ Diário pessoal Android, em português do Brasil, para musculação e calistenia
 
 - Android em Kotlin e backend em Python com FastAPI, escolhas do usuário. SQLite no dispositivo. O registro do treino deve continuar se o servidor estiver indisponível.
 - Jetpack Compose e Room são sugestões para a etapa móvel. A primeira entrega sugerida para o backend é a distribuição opcional de um catálogo versionado. Ainda não há decisões sobre hospedagem, autenticação ou sincronização.
-- Leia primeiro docs/AMBIENTE.md e docs/COMPOSICAO.md. Depois consulte docs/PRODUTO.md, docs/SQLITE.md, docs/DERIVACAO.md, docs/EVOLUCAO.md, docs/REGISTRO.md e docs/PERFIL.md. Verifique o estado de aprovação no início de cada especificação. Confira o estado do projeto antes de qualquer mudança.
+- Leia primeiro docs/AMBIENTE.md e docs/COMPOSICAO.md. Depois consulte docs/PRODUTO.md, docs/SQLITE.md, docs/DERIVACAO.md, docs/EVOLUCAO.md, docs/REGISTRO.md, docs/PERFIL.md e docs/ARQUITETURA.md. Verifique o estado de aprovação no início de cada especificação. Confira o estado do projeto antes de qualquer mudança.
 - Use o Python do projeto em .venv. A verificação em verificar-ambiente.ps1 não deve iniciar serviços, alterar bancos ou compilar o aplicativo.
 
 ## Contratos
