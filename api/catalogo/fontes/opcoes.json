@@ -1,0 +1,147 @@
+[
+  {
+    "id": "apoio.mesmo-nivel",
+    "versao": 1,
+    "dimensao": "apoio",
+    "nome": "Mesmo nível",
+    "movimentos": [
+      "flexao"
+    ],
+    "altura_mais_dificil": null,
+    "retirada": false
+  },
+  {
+    "id": "apoio.pes-elevados",
+    "versao": 1,
+    "dimensao": "apoio",
+    "nome": "Pés elevados",
+    "movimentos": [
+      "flexao"
+    ],
+    "altura_mais_dificil": "subir",
+    "retirada": false
+  },
+  {
+    "id": "apoio.maos-elevadas",
+    "versao": 1,
+    "dimensao": "apoio",
+    "nome": "Mãos elevadas",
+    "movimentos": [
+      "flexao"
+    ],
+    "altura_mais_dificil": "descer",
+    "retirada": false
+  },
+  {
+    "id": "maos.convencional",
+    "versao": 1,
+    "dimensao": "maos",
+    "nome": "Convencional",
+    "movimentos": [
+      "flexao"
+    ],
+    "altura_mais_dificil": null,
+    "retirada": false
+  },
+  {
+    "id": "maos.diamante",
+    "versao": 1,
+    "dimensao": "maos",
+    "nome": "Diamante",
+    "movimentos": [
+      "flexao"
+    ],
+    "altura_mais_dificil": null,
+    "retirada": false
+  },
+  {
+    "id": "maos.abertas",
+    "versao": 1,
+    "dimensao": "maos",
+    "nome": "Abertas",
+    "movimentos": [
+      "flexao"
+    ],
+    "altura_mais_dificil": null,
+    "retirada": false
+  },
+  {
+    "id": "pegada.pronada",
+    "versao": 1,
+    "dimensao": "pegada",
+    "nome": "Pronada",
+    "movimentos": [
+      "barra-fixa",
+      "remada",
+      "rosca"
+    ],
+    "altura_mais_dificil": null,
+    "retirada": false
+  },
+  {
+    "id": "pegada.supinada",
+    "versao": 1,
+    "dimensao": "pegada",
+    "nome": "Supinada",
+    "movimentos": [
+      "barra-fixa",
+      "remada",
+      "rosca"
+    ],
+    "altura_mais_dificil": null,
+    "retirada": false
+  },
+  {
+    "id": "pegada.neutra",
+    "versao": 1,
+    "dimensao": "pegada",
+    "nome": "Neutra",
+    "movimentos": [
+      "barra-fixa",
+      "remada",
+      "rosca"
+    ],
+    "altura_mais_dificil": null,
+    "retirada": false
+  },
+  {
+    "id": "amplitude.completa",
+    "versao": 1,
+    "dimensao": "amplitude",
+    "nome": "Completa",
+    "movimentos": [
+      "flexao",
+      "barra-fixa",
+      "paralelas",
+      "agachamento",
+      "elevacao-pernas",
+      "supino",
+      "remada",
+      "desenvolvimento",
+      "levantamento-terra",
+      "rosca"
+    ],
+    "altura_mais_dificil": null,
+    "retirada": false
+  },
+  {
+    "id": "amplitude.parcial",
+    "versao": 1,
+    "dimensao": "amplitude",
+    "nome": "Parcial",
+    "movimentos": [
+      "flexao",
+      "barra-fixa",
+      "paralelas",
+      "agachamento",
+      "elevacao-pernas",
+      "supino",
+      "remada",
+      "desenvolvimento",
+      "levantamento-terra",
+      "rosca"
+    ],
+    "altura_mais_dificil": null,
+    "retirada": false
+  }
+]

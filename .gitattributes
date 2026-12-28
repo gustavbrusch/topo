@@ -1,0 +1,2 @@
+# O sha256 do pacote é calculado sobre os bytes exatos. Não converter fim de linha.
+api/catalogo/pacotes/*.json -text

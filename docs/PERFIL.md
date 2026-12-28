@@ -1,6 +1,6 @@
 # Perfil e métricas • especificação
 
-**Estado** — especificação aprovada pelo usuário em 27 de dezembro de 2026, incluindo as regras complementares e os ajustes da [arquitetura de dados](ARQUITETURA.md), aprovados no mesmo dia. Os itens em Pendente continuam em aberto. As telas estão desenhadas em [design/topo.penpot](../design/topo.penpot). Nada foi implementado.
+**Estado** — especificação aprovada pelo usuário em 27 de dezembro de 2026, incluindo as regras complementares e os ajustes da [arquitetura de dados](ARQUITETURA.md), aprovados no mesmo dia. Os itens em Pendente continuam em aberto. As telas estão desenhadas em [design/topo.penpot](../design/topo.penpot). Em 28 de dezembro de 2026 foi implementado só o que cabe ao banco. O aplicativo ainda não existe.
 
 ## O que foi decidido pelo usuário
 

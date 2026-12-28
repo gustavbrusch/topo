@@ -2,7 +2,7 @@
 
 Diretório de trabalho no Windows — `E:\Projects\treino-local`.
 
-A etapa atual cobre ferramentas, dependências e decisões de arquitetura. Não há servidor FastAPI do aplicativo, projeto Android, telas ou nova migração nesta etapa. O laboratório TypeScript existente continua separado.
+A etapa atual cobre ferramentas, dependências e decisões de arquitetura. Não há projeto Android nem telas nesta etapa. A API do catálogo está em [api/](../api/README.md). O laboratório TypeScript existente continua separado.
 
 ## Verificação local
 
@@ -54,4 +54,4 @@ A pasta .venv é local e não acompanha o pacote. Não compartilhar bancos pesso
 
 ## Quando a construção for solicitada
 
-O cliente Kotlin deverá abrir o diário local mesmo em modo avião. Uma proposta é empregar Jetpack Compose para interface e Room sobre SQLite. FastAPI poderá oferecer um catálogo versionado. A indisponibilidade da API não deve impedir o registro de uma série. Consulte [Composição de exercícios](COMPOSICAO.md) para exemplos e critérios de aceite.
+O cliente Kotlin deverá abrir o diário local mesmo em modo avião. Uma proposta é empregar Jetpack Compose para interface e Room sobre SQLite. A FastAPI oferece um catálogo versionado. A indisponibilidade da API não deve impedir o registro de uma série. Consulte [Composição de exercícios](COMPOSICAO.md) para exemplos e critérios de aceite.

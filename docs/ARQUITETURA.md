@@ -1,6 +1,6 @@
 # Arquitetura de dados e API • especificação
 
-**Estado** — aprovados pelo usuário em 27 de dezembro de 2026: as quatro decisões de arquitetura, as regras para as lacunas e os três complementos. Os contratos da FastAPI, o uso do Room, o mecanismo da cópia e os detalhes do SQL seguem como proposta, a confirmar na construção. Nada foi implementado. O SQL abaixo foi executado somente em memória, no computador.
+**Estado** — aprovados pelo usuário em 27 de dezembro de 2026: as quatro decisões de arquitetura, as regras para as lacunas e os três complementos. Em 28 de dezembro de 2026, a pedido do usuário, foram implementados o SQL dos dois bancos e a API do catálogo, com os contratos descritos aqui. O uso do Room e o mecanismo da cópia seguem como proposta. Tudo foi testado somente no computador.
 
 ## Resumo
 
@@ -138,301 +138,22 @@ erDiagram
 - **Nomes:** `name_key` é o nome sem diferença de maiúsculas e espaços, calculado no Kotlin, porque o `lower()` do SQLite não trata letras acentuadas.
 - **Opções:** ao usar uma opção do catálogo, o perfil copia aquela versão. O arquivo fica completo sozinho, e mudar o catálogo não altera o passado.
 
-<details>
-<summary>SQL do arquivo de perfil</summary>
+O SQL fica em dois arquivos, que são a única fonte do esquema:
 
-```sql
-PRAGMA application_id = 1416589423;
+- [db/perfil/001.sql](../db/perfil/001.sql): o banco de cada perfil.
+- [db/aparelho/001.sql](../db/aparelho/001.sql): a lista de perfis, o perfil aberto, a verificação do PIN, a escolha da cópia na conta Google e a data da última exportação. Nada disso viaja na cópia de um perfil.
 
-CREATE TABLE profile (
-  id INTEGER PRIMARY KEY CHECK (id = 1),
-  name TEXT NOT NULL CHECK (length(trim(name)) > 0),
-  height_mm INTEGER CHECK (height_mm > 0),
-  born_on TEXT,
-  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-) STRICT;
+Na implementação, o banco do perfil ganhou proteções que a proposta não tinha:
 
--- Características copiadas do catálogo ou criadas pelo usuário.
-CREATE TABLE option (
-  id TEXT NOT NULL,
-  version INTEGER NOT NULL CHECK (version > 0),
-  dimension TEXT NOT NULL,
-  label TEXT NOT NULL CHECK (length(trim(label)) > 0),
-  custom INTEGER NOT NULL DEFAULT 0 CHECK (custom IN (0,1)),
-  PRIMARY KEY (id, version),
-  UNIQUE (id, version, dimension)
-) STRICT;
-CREATE TABLE option_movement (
-  option_id TEXT NOT NULL,
-  option_version INTEGER NOT NULL,
-  movement TEXT NOT NULL,
-  PRIMARY KEY (option_id, option_version, movement),
-  FOREIGN KEY (option_id, option_version) REFERENCES option(id, version)
-) STRICT;
-
--- rank maior significa menos ajuda.
-CREATE TABLE band (
-  id INTEGER PRIMARY KEY,
-  name TEXT NOT NULL CHECK (length(trim(name)) > 0),
-  name_key TEXT NOT NULL UNIQUE,
-  rank INTEGER NOT NULL,
-  archived_at TEXT
-) STRICT;
-
-CREATE TABLE exercise (
-  id INTEGER PRIMARY KEY,
-  root_id INTEGER REFERENCES exercise(id),
-  parent_revision_id INTEGER REFERENCES revision(id),
-  current_revision_id INTEGER NOT NULL,
-  movement TEXT NOT NULL,
-  name_key TEXT NOT NULL UNIQUE,
-  signature TEXT NOT NULL,
-  catalog_id TEXT,
-  archived_at TEXT,
-  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CHECK ((root_id IS NULL) = (parent_revision_id IS NULL)),
-  FOREIGN KEY (current_revision_id, id) REFERENCES revision(id, exercise_id)
-    DEFERRABLE INITIALLY DEFERRED
-) STRICT;
-CREATE UNIQUE INDEX one_configuration ON exercise(coalesce(root_id, id), signature);
-CREATE INDEX exercise_children ON exercise(parent_revision_id);
-
-CREATE TABLE revision (
-  id INTEGER PRIMARY KEY,
-  exercise_id INTEGER NOT NULL REFERENCES exercise(id),
-  name TEXT NOT NULL CHECK (length(trim(name)) > 0),
-  modality TEXT NOT NULL CHECK (modality IN ('musculacao','calistenia')),
-  unit TEXT NOT NULL CHECK (unit IN ('reps','segundos')),
-  resistance TEXT NOT NULL CHECK (resistance IN ('corpo','carga','elastico','contrapeso')),
-  laterality TEXT NOT NULL CHECK (laterality IN ('bilateral','unilateral','alternada')),
-  harder_height TEXT CHECK (harder_height IN ('subir','descer')),
-  signature TEXT NOT NULL,
-  instructions TEXT NOT NULL DEFAULT '',
-  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE (id, exercise_id)
-) STRICT;
-CREATE INDEX revision_history ON revision(exercise_id, id DESC);
-
-CREATE TABLE revision_choice (
-  revision_id INTEGER NOT NULL REFERENCES revision(id),
-  dimension TEXT NOT NULL,
-  intent TEXT NOT NULL CHECK (intent IN ('herdada','escolhida','limpa')),
-  option_id TEXT,
-  option_version INTEGER,
-  PRIMARY KEY (revision_id, dimension),
-  CHECK ((intent = 'limpa') = (option_id IS NULL)),
-  CHECK ((option_id IS NULL) = (option_version IS NULL)),
-  FOREIGN KEY (option_id, option_version, dimension) REFERENCES option(id, version, dimension)
-) STRICT;
-CREATE TABLE revision_equipment (
-  revision_id INTEGER NOT NULL REFERENCES revision(id),
-  name_key TEXT NOT NULL,
-  name TEXT NOT NULL,
-  PRIMARY KEY (revision_id, name_key)
-) STRICT;
-CREATE TABLE revision_muscle (
-  revision_id INTEGER NOT NULL REFERENCES revision(id),
-  muscle TEXT NOT NULL,
-  role TEXT NOT NULL CHECK (role IN ('principal','secundario','estabilizador')),
-  PRIMARY KEY (revision_id, muscle)
-) STRICT;
-
-CREATE TABLE workout (
-  id INTEGER PRIMARY KEY,
-  started_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  local_date TEXT NOT NULL,
-  finished_at TEXT,
-  removed_at TEXT,
-  CHECK (removed_at IS NULL OR finished_at IS NOT NULL)
-) STRICT;
-CREATE UNIQUE INDEX one_open_workout ON workout((1)) WHERE finished_at IS NULL;
-CREATE INDEX workout_by_date ON workout(local_date);
-
-CREATE TABLE goal (
-  id INTEGER PRIMARY KEY,
-  exercise_id INTEGER NOT NULL REFERENCES exercise(id),
-  previous_id INTEGER UNIQUE,
-  sets INTEGER NOT NULL CHECK (sets > 0),
-  low INTEGER NOT NULL CHECK (low > 0),
-  high INTEGER NOT NULL,
-  weight_g INTEGER CHECK (weight_g > 0),
-  band_id INTEGER REFERENCES band(id),
-  height_cm INTEGER CHECK (height_cm >= 0),
-  advance_by TEXT NOT NULL CHECK (advance_by IN ('altura','resistencia','exercicio')),
-  step_g INTEGER CHECK (step_g > 0),
-  step_cm INTEGER CHECK (step_cm > 0),
-  limit_g INTEGER CHECK (limit_g >= 0),
-  limit_cm INTEGER CHECK (limit_cm >= 0),
-  next_exercise_id INTEGER REFERENCES exercise(id),
-  origin TEXT NOT NULL CHECK (origin IN ('manual','aceita')),
-  source_entry_id INTEGER REFERENCES entry(id),
-  reason TEXT NOT NULL,
-  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE (id, exercise_id),
-  CHECK (high >= low),
-  CHECK (weight_g IS NULL OR band_id IS NULL),
-  CHECK (advance_by <> 'altura' OR (height_cm IS NOT NULL AND step_cm IS NOT NULL)),
-  CHECK (advance_by <> 'resistencia' OR band_id IS NOT NULL
-    OR (weight_g IS NOT NULL AND step_g IS NOT NULL)),
-  CHECK (next_exercise_id IS NULL OR next_exercise_id <> exercise_id),
-  CHECK (origin <> 'aceita' OR source_entry_id IS NOT NULL),
-  FOREIGN KEY (previous_id, exercise_id) REFERENCES goal(id, exercise_id)
-) STRICT;
-CREATE UNIQUE INDEX one_first_goal ON goal(exercise_id) WHERE previous_id IS NULL;
-CREATE INDEX goals_by_exercise ON goal(exercise_id, id DESC);
-
-CREATE TABLE entry (
-  id INTEGER PRIMARY KEY,
-  workout_id INTEGER NOT NULL REFERENCES workout(id),
-  exercise_id INTEGER NOT NULL REFERENCES exercise(id),
-  revision_id INTEGER NOT NULL,
-  goal_id INTEGER,
-  setup TEXT NOT NULL DEFAULT '',
-  UNIQUE (workout_id, exercise_id),
-  FOREIGN KEY (revision_id, exercise_id) REFERENCES revision(id, exercise_id),
-  FOREIGN KEY (goal_id, exercise_id) REFERENCES goal(id, exercise_id)
-) STRICT;
-CREATE INDEX entry_history ON entry(exercise_id, workout_id DESC);
-
-CREATE TABLE workout_set (
-  id INTEGER PRIMARY KEY,
-  entry_id INTEGER NOT NULL REFERENCES entry(id),
-  position INTEGER NOT NULL CHECK (position > 0),
-  UNIQUE (entry_id, position)
-) STRICT;
-CREATE TABLE set_version (
-  id INTEGER PRIMARY KEY,
-  set_id INTEGER NOT NULL REFERENCES workout_set(id),
-  kind TEXT NOT NULL CHECK (kind IN ('trabalho','aquecimento')),
-  form TEXT NOT NULL CHECK (form IN ('boa','parcial','nao_avaliada')),
-  amount INTEGER CHECK (amount >= 0),
-  amount_right INTEGER CHECK (amount_right >= 0),
-  weight_g INTEGER CHECK (weight_g > 0),
-  weight_right_g INTEGER CHECK (weight_right_g > 0),
-  band_id INTEGER REFERENCES band(id),
-  band_right_id INTEGER REFERENCES band(id),
-  height_cm INTEGER CHECK (height_cm >= 0),
-  removed INTEGER NOT NULL DEFAULT 0 CHECK (removed IN (0,1)),
-  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CHECK (amount IS NOT NULL OR amount_right IS NOT NULL),
-  CHECK (weight_right_g IS NULL OR weight_g IS NOT NULL),
-  CHECK (band_right_id IS NULL OR band_id IS NOT NULL)
-) STRICT;
-CREATE INDEX latest_version ON set_version(set_id, id DESC);
-
-CREATE VIEW current_set AS
-SELECT s.entry_id, s.position, v.*
-FROM workout_set s JOIN set_version v ON v.id =
-  (SELECT max(id) FROM set_version WHERE set_id = s.id)
-WHERE v.removed = 0;
-
--- Histórico, resumo e sugestões leem daqui. O treino aberto e os removidos ficam fora.
-CREATE VIEW counted_workout AS
-SELECT * FROM workout WHERE finished_at IS NOT NULL AND removed_at IS NULL;
-
-CREATE TABLE suggestion_refusal (
-  goal_id INTEGER NOT NULL REFERENCES goal(id),
-  entry_id INTEGER NOT NULL REFERENCES entry(id),
-  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (goal_id, entry_id)
-) STRICT;
-
-CREATE TABLE body_weight (
-  id INTEGER PRIMARY KEY,
-  measured_on TEXT NOT NULL,
-  weight_g INTEGER NOT NULL CHECK (weight_g > 0),
-  workout_id INTEGER UNIQUE REFERENCES workout(id),
-  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-) STRICT;
-CREATE TABLE body_measure (
-  id INTEGER PRIMARY KEY,
-  measured_on TEXT NOT NULL,
-  kind TEXT NOT NULL CHECK (length(trim(kind)) > 0),
-  value_mm INTEGER NOT NULL CHECK (value_mm > 0),
-  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-) STRICT;
-CREATE INDEX weight_by_date ON body_weight(measured_on);
-CREATE INDEX measure_by_kind ON body_measure(kind, measured_on);
-
--- Histórico: o que já aconteceu não é reescrito.
-CREATE TRIGGER fixed_lineage BEFORE UPDATE OF id, root_id, parent_revision_id ON exercise
-BEGIN SELECT RAISE(ABORT, 'Origem imutável'); END;
-CREATE TRIGGER fixed_revision BEFORE UPDATE ON revision
-BEGIN SELECT RAISE(ABORT, 'Crie outra revisão'); END;
-CREATE TRIGGER keep_revision BEFORE DELETE ON revision
-BEGIN SELECT RAISE(ABORT, 'Preserve o histórico'); END;
-CREATE TRIGGER fixed_option BEFORE UPDATE ON option
-BEGIN SELECT RAISE(ABORT, 'Crie outra versão da opção'); END;
-CREATE TRIGGER fixed_choice BEFORE UPDATE ON revision_choice
-BEGIN SELECT RAISE(ABORT, 'Crie outra revisão'); END;
-CREATE TRIGGER keep_choice BEFORE DELETE ON revision_choice
-BEGIN SELECT RAISE(ABORT, 'Preserve o histórico'); END;
-CREATE TRIGGER fixed_equipment BEFORE UPDATE ON revision_equipment
-BEGIN SELECT RAISE(ABORT, 'Crie outra revisão'); END;
-CREATE TRIGGER keep_equipment BEFORE DELETE ON revision_equipment
-BEGIN SELECT RAISE(ABORT, 'Preserve o histórico'); END;
-CREATE TRIGGER fixed_muscle BEFORE UPDATE ON revision_muscle
-BEGIN SELECT RAISE(ABORT, 'Crie outra revisão'); END;
-CREATE TRIGGER keep_muscle BEFORE DELETE ON revision_muscle
-BEGIN SELECT RAISE(ABORT, 'Preserve o histórico'); END;
-CREATE TRIGGER fixed_goal BEFORE UPDATE ON goal
-BEGIN SELECT RAISE(ABORT, 'Crie outra meta'); END;
-CREATE TRIGGER keep_goal BEFORE DELETE ON goal
-BEGIN SELECT RAISE(ABORT, 'Preserve o histórico'); END;
-
-CREATE TRIGGER trained_configuration BEFORE INSERT ON revision
-WHEN EXISTS (SELECT 1 FROM entry WHERE exercise_id = NEW.exercise_id)
- AND NEW.signature <> (SELECT signature FROM exercise WHERE id = NEW.exercise_id)
-BEGIN SELECT RAISE(ABORT, 'Exercício com histórico. Crie uma variação'); END;
-
-CREATE TRIGGER trained_exercise BEFORE UPDATE OF movement, signature ON exercise
-WHEN (NEW.movement <> OLD.movement OR NEW.signature <> OLD.signature)
- AND EXISTS (SELECT 1 FROM entry WHERE exercise_id = OLD.id)
-BEGIN SELECT RAISE(ABORT, 'Exercício com histórico. Crie uma variação'); END;
-
-CREATE TRIGGER fixed_day BEFORE UPDATE OF id, started_at, local_date ON workout
-BEGIN SELECT RAISE(ABORT, 'Início do treino imutável'); END;
-CREATE TRIGGER fixed_workout BEFORE UPDATE OF finished_at ON workout WHEN OLD.finished_at IS NOT NULL
-BEGIN SELECT RAISE(ABORT, 'Treino encerrado'); END;
-CREATE TRIGGER open_entry BEFORE INSERT ON entry
-WHEN (SELECT finished_at FROM workout WHERE id = NEW.workout_id) IS NOT NULL
-BEGIN SELECT RAISE(ABORT, 'Treino encerrado'); END;
-CREATE TRIGGER fixed_entry BEFORE UPDATE ON entry
-BEGIN SELECT RAISE(ABORT, 'Registro imutável'); END;
-CREATE TRIGGER open_set BEFORE INSERT ON workout_set
-WHEN (SELECT w.finished_at FROM entry e JOIN workout w ON w.id = e.workout_id
-      WHERE e.id = NEW.entry_id) IS NOT NULL
-BEGIN SELECT RAISE(ABORT, 'Treino encerrado'); END;
-CREATE TRIGGER fixed_set BEFORE UPDATE ON workout_set
-BEGIN SELECT RAISE(ABORT, 'Série imutável'); END;
-CREATE TRIGGER fixed_version BEFORE UPDATE ON set_version
-BEGIN SELECT RAISE(ABORT, 'Crie outra versão da série'); END;
-CREATE TRIGGER keep_version BEFORE DELETE ON set_version
-WHEN (SELECT w.finished_at FROM workout_set s JOIN entry e ON e.id = s.entry_id
-      JOIN workout w ON w.id = e.workout_id WHERE s.id = OLD.set_id) IS NOT NULL
-BEGIN SELECT RAISE(ABORT, 'Preserve o valor original'); END;
-
-CREATE TRIGGER valid_version BEFORE INSERT ON set_version
-WHEN NOT EXISTS (
-  SELECT 1 FROM workout_set s JOIN entry e ON e.id = s.entry_id
-  JOIN revision r ON r.id = e.revision_id
-  WHERE s.id = NEW.set_id
-  AND (r.laterality = 'unilateral' OR (NEW.amount IS NOT NULL AND NEW.amount_right IS NULL
-       AND NEW.weight_right_g IS NULL AND NEW.band_right_id IS NULL))
-  AND CASE r.resistance
-    WHEN 'corpo' THEN NEW.weight_g IS NULL AND NEW.band_id IS NULL
-    WHEN 'elastico' THEN NEW.weight_g IS NULL AND (NEW.band_id IS NOT NULL OR NEW.kind = 'aquecimento')
-    ELSE NEW.band_id IS NULL AND (NEW.weight_g IS NOT NULL OR NEW.kind = 'aquecimento')
-  END
-  AND CASE WHEN r.harder_height IS NULL THEN NEW.height_cm IS NULL
-    ELSE NEW.height_cm IS NOT NULL OR NEW.kind = 'aquecimento' END
-)
-BEGIN SELECT RAISE(ABORT, 'Série incompatível com o exercício'); END;
-
-PRAGMA user_version = 1;
-```
-
-</details>
+| Proteção | O que evitava |
+| --- | --- |
+| Datas válidas no formato `AAAA-MM-DD` | Um dia em outro formato quebraria a ordem do histórico |
+| Meta compatível com a resistência e a altura do exercício | Meta com carga em um exercício só com o corpo, ou sem carga no supino |
+| Treino registrado com a revisão e a meta atuais | Avaliar o treino por uma meta antiga |
+| Assinatura igual à da revisão atual | Um exercício treinado voltar para outra pegada sem criar variação |
+| Origem dentro da mesma família | Variação ligada a uma família que não é a dela |
+| Recusa ligada à meta daquele treino | Recusar uma sugestão que não existiu |
+| `recursive_triggers=ON` em cada conexão | `INSERT OR REPLACE`, usado pelo `REPLACE` do Room, reescreveria o histórico sem erro |
 
 O banco garante o que não pode acontecer em nenhum caminho. O Kotlin cuida do que precisa de contexto ou de uma mensagem melhor: aplicabilidade das opções, cálculo da assinatura, avaliação da meta e conferência antes de confirmar. O esquema ainda não inclui os vínculos de alternativa entre exercícios, já demonstrados no [estudo de herança](../estudos/heranca/README.md).
 
@@ -442,7 +163,7 @@ O modelo usa tabelas `STRICT`, que exigem [SQLite 3.37](https://www.sqlite.org/s
 
 O Room cria tabelas a partir de anotações, que não geram `STRICT`, `CHECK` nem gatilhos. A proposta é criar o arquivo com o SQL do projeto e usar o Room para consultas. **Esse é o maior risco técnico** e deve ser o primeiro experimento da construção. Se o Room recusar o esquema, a alternativa é usar o driver diretamente, sem Room.
 
-- Em cada conexão: `foreign_keys=ON`, `journal_mode=WAL` e `synchronous=FULL`. No modo WAL, `NORMAL` pode perder as últimas séries em uma queda de energia.
+- Em cada conexão: `foreign_keys=ON`, `recursive_triggers=ON`, `journal_mode=WAL` e `synchronous=FULL`. No modo WAL, `NORMAL` pode perder as últimas séries em uma queda de energia.
 - Uma transação por série. A tela só mostra “salva” depois do commit.
 - Exportar com `VACUUM INTO`, que gera um arquivo consistente. Copiar só o `.db` com o aplicativo aberto pode perder o que está no WAL.
 - Ao restaurar, tratar o arquivo como não confiável: conferir `application_id`, `user_version`, se as tabelas e os gatilhos são exatamente os esperados, `integrity_check` e `foreign_key_check`. Só então guardar como perfil novo.
@@ -512,7 +233,7 @@ A API publica o catálogo: movimentos, dimensões, opções e exercícios-base. 
 - **IDs estáveis:** um ID nunca muda de significado nem é reutilizado. Um item que sai é marcado como retirado, não apagado.
 - **Compatibilidade:** campos novos e opcionais mantêm o formato. Remover ou mudar o sentido de um campo cria outro número de formato, e o anterior continua no ar enquanto houver aplicativo que o use.
 - **Erros:** `application/problem+json`, com 404 para versão inexistente e 422 para parâmetro inválido.
-- **Publicação:** não existe endpoint de escrita. Os arquivos ficam no repositório, e um comando valida e gera o pacote. Os modelos Pydantic recusam ID repetido, referência inexistente e opção usada em movimento não permitido.
+- **Publicação:** não existe endpoint de escrita. As fontes ficam em `api/catalogo/fontes`, e um comando valida e gera o pacote em `api/catalogo/pacotes`, conforme o [guia da API](../api/README.md). Um item publicado não pode sumir, e mudar um item exige aumentar a versão dele. Os modelos Pydantic recusam ID repetido, referência inexistente e opção usada em movimento não permitido.
 
 ### Atualização no aplicativo
 
@@ -535,7 +256,7 @@ O pacote é carregado na memória ao iniciar, então a API não precisa de banco
 | Arquivos estáticos com o mesmo contrato | Quase sem operação | Sem lógica no servidor |
 | FastAPI | Contrato validado, espaço para crescer e tecnologia já escolhida | Hospedar, atualizar e monitorar |
 
-Como a API entrega apenas arquivos fixos, ela não é necessária para o primeiro uso. **Recomendação:** construir o aplicativo com o catálogo embarcado e fazer a FastAPI depois do registro de treinos. O contrato acima permite começar com arquivos estáticos e trocar para a FastAPI sem mudar o formato do pacote.
+Como a API entrega apenas arquivos fixos, ela não é necessária para o primeiro uso. **Recomendação original:** construir o aplicativo com o catálogo embarcado e fazer a FastAPI depois do registro de treinos. O usuário preferiu criar a API antes. O pacote gerado por ela serve também como catálogo embarcado. O contrato acima permite começar com arquivos estáticos e trocar para a FastAPI sem mudar o formato do pacote.
 
 ## O que rever se o produto crescer
 
@@ -556,7 +277,9 @@ Em 27 de dezembro de 2026, no computador, com o SQL deste documento e dados fict
 - Com 41.600 séries, cerca de dez anos de uso, o arquivo ficou com 4,9 MB. A busca do último treino de um exercício levou menos de 1 ms e o histórico completo dele, cerca de 11 ms. Um celular será mais lento.
 - A cópia com `VACUUM INTO` manteve a versão e passou na verificação de integridade.
 
-Não foram testados: Android, Room, queda de energia, restauração de arquivo adulterado, cópia da conta Google e os contratos da API. O cálculo do avanço é do Kotlin e ainda não existe.
+Em 28 de dezembro de 2026, os exemplos que cabem ao banco viraram testes em `tests/banco`, e os contratos da API, em `api/tests`.
+
+Não foram testados: Android, Room, queda de energia, restauração de arquivo adulterado e cópia da conta Google. O cálculo do avanço é do Kotlin e ainda não existe.
 
 ## Ordem sugerida para a construção
 
@@ -565,12 +288,14 @@ Não foram testados: Android, Room, queda de energia, restauração de arquivo a
 3. Cadastro e composição, com o catálogo embarcado.
 4. Registro do treino, incluindo encerramento forçado no meio da gravação.
 5. Exportar e restaurar, antes de confiar dados reais ao aplicativo.
-6. FastAPI e atualização do catálogo.
+6. Atualização do catálogo no aplicativo. A FastAPI já existe.
 
 ## Pendente
 
-- Aprovar o papel e os contratos da FastAPI, incluindo o catálogo compartilhado no aparelho.
+- Confirmar o catálogo compartilhado no aparelho e revisar os textos do catálogo inicial.
+- Definir como o aplicativo obtém o movimento de um exercício criado do zero. O banco exige, porque o movimento decide quais opções aparecem, mas a tela “Novo exercício” não pergunta.
+- Incluir os vínculos de alternativa entre exercícios, se “ver outras opções” for listar mais do que o próximo exercício.
 - Confirmar em aparelho real o Room com este esquema e o mecanismo da cópia na conta Google.
 - Desenhar a opção de cópia, a remoção de treino e a correção de medidas, e trocar o texto da tela que diz que tudo fica só no aparelho.
 - Definir como descartar um treino aberto por engano.
-- Escolher a hospedagem da API quando ela entrar em construção.
+- Escolher a hospedagem da API.

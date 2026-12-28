@@ -1,6 +1,6 @@
 # Registro de séries • especificação
 
-**Estado** — especificação aprovada pelo usuário em 27 de dezembro de 2026, já com os ajustes da [arquitetura de dados](ARQUITETURA.md). Nada foi implementado. O laboratório continua com as limitações listadas em [Regra de evolução](EVOLUCAO.md).
+**Estado** — especificação aprovada pelo usuário em 27 de dezembro de 2026, já com os ajustes da [arquitetura de dados](ARQUITETURA.md). Em 28 de dezembro de 2026 foi implementado só o que cabe ao banco. O aplicativo ainda não existe. O laboratório continua com as limitações listadas em [Regra de evolução](EVOLUCAO.md).
 
 ## Objetivo
 

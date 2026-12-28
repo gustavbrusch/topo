@@ -1,6 +1,6 @@
 # Composição de exercícios • especificação
 
-**Estado** — especificação aprovada pelo usuário em 27 de dezembro de 2026. Nada foi implementado. Nenhuma alteração no esquema SQLite, na interface ou no backend foi aplicada nesta etapa.
+**Estado** — especificação aprovada pelo usuário em 27 de dezembro de 2026. Em 28 de dezembro de 2026 foi implementado só o que cabe ao banco. O aplicativo ainda não existe.
 
 ## O que foi decidido pelo usuário
 

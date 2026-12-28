@@ -1,6 +1,6 @@
 # Regra de evolução • especificação
 
-**Estado** — especificação aprovada pelo usuário em 27 de dezembro de 2026, já com o ajuste sobre o que avança em cada exercício e as regras 11 e 12, definidas com a [arquitetura de dados](ARQUITETURA.md). Nada foi implementado. O laboratório continua com a regra anterior, de +1 no total da sessão, descrita em [Produto e roteiro](PRODUTO.md).
+**Estado** — especificação aprovada pelo usuário em 27 de dezembro de 2026, já com o ajuste sobre o que avança em cada exercício e as regras 11 e 12, definidas com a [arquitetura de dados](ARQUITETURA.md). Em 28 de dezembro de 2026 foi implementado só o que cabe ao banco. O aplicativo ainda não existe. O laboratório continua com a regra anterior, de +1 no total da sessão, descrita em [Produto e roteiro](PRODUTO.md).
 
 ## Objetivo
 
