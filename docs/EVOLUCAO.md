@@ -1,6 +1,6 @@
 # Regra de evolução • especificação
 
-**Estado** — especificação aprovada pelo usuário em 27 de dezembro de 2026, já com o ajuste sobre o que avança em cada exercício. Nada foi implementado. O laboratório continua com a regra anterior, de +1 no total da sessão, descrita em [Produto e roteiro](PRODUTO.md).
+**Estado** — especificação aprovada pelo usuário em 27 de dezembro de 2026, já com o ajuste sobre o que avança em cada exercício e as regras 11 e 12, definidas com a [arquitetura de dados](ARQUITETURA.md). Em 28 de dezembro de 2026 foi implementado só o que cabe ao banco. O aplicativo ainda não existe. O laboratório continua com a regra anterior, de +1 no total da sessão, descrita em [Produto e roteiro](PRODUTO.md).
 
 ## Objetivo
 
@@ -26,7 +26,9 @@ Estas regras foram sugeridas durante a análise e aprovadas pelo usuário.
 7. **Peso corporal**. Aparece no histórico e não bloqueia a sugestão.
 8. **Depois de avançar**. Com nova carga, ajuda ou altura, a mira volta à base da mesma faixa. Uma variação nova usa a própria faixa e o próprio histórico.
 9. **Abaixo da base**. A meta é mantida. O aplicativo não reduz a carga nem a meta automaticamente.
-10. **Correção de texto**. Corrigir nome ou instruções não apaga a meta, a faixa ou o próximo passo. Mudar a medida exige revisar a meta.
+10. **Correção de texto**. Corrigir nome ou instruções não apaga a meta, a faixa ou o próximo passo. Mudar a medida, possível só sem histórico, exige revisar a meta.
+11. **Sugestão recusada**. A meta continua a mesma. O aviso só volta se o topo for completado de novo em outro treino do exercício.
+12. **Meta do dia**. Cada treino é avaliado pela meta que valia nele. Mudar a meta não altera os topos já contados.
 
 ## Qual passo sugerir
 
@@ -64,7 +66,9 @@ Os valores são ilustrativos, não recomendações de treino. Salvo indicação 
 | Barra fixa 3 × 8–12, com “Barra com cinto” configurada. Fez 12, 12, 12 | Sugerir só “Barra com cinto”, com as outras opções a um toque |
 | Mesma barra, sem próximo passo. Fez 12, 12, 12 | Mostrar as opções para escolha na hora |
 | Prancha 3 × 20–40 s, com próxima variação configurada. Fez 40, 40, 40 | Sugerir a próxima variação |
-| O usuário recusa a sugestão | Manter a meta atual |
+| O usuário recusa a sugestão | Manter a meta atual e não repetir o aviso para aquele treino |
+| Depois da recusa, completa o topo em outro treino | Sugerir de novo |
+| Completou o topo com 3 × 8–12 e depois mudou a meta para 3 × 10–15 | O treino antigo continua contando como topo completado |
 | A meta muda enquanto a sugestão está aberta | Descartar a sugestão antiga |
 | Corrigir uma instrução do exercício | Manter meta, faixa e próximo passo |
 

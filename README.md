@@ -4,7 +4,7 @@ Diário de treino para Android que reúne musculação e calistenia, funciona se
 
 ![Quatro telas do Topo: início, registro da barra assistida, remada com os dois lados e aviso de topo completo com sugestão de 62,5 kg](docs/imagens/treino.png)
 
-> **Estado do projeto:** em especificação. As regras e as telas estão definidas, e um laboratório testa o modelo de dados. O aplicativo Android e o backend ainda não foram construídos, então não há APK para instalar.
+> **Estado do projeto:** em construção. As regras, as telas e o banco de dados estão definidos, e a API do catálogo funciona no computador. O aplicativo Android ainda não foi construído, então não há APK para instalar.
 
 ## Como funciona
 
@@ -35,7 +35,8 @@ Os valores são ilustrativos, não recomendações de treino. A sugestão sempre
 | Parte | Escolha | Situação |
 | --- | --- | --- |
 | Aplicativo | Kotlin no Android, com SQLite no aparelho | A construir |
-| Backend | Python com FastAPI, para distribuir um catálogo opcional | A construir |
+| Banco do aplicativo | SQLite, um arquivo por perfil | Esquema pronto e testado no computador |
+| Backend | Python com FastAPI, para distribuir um catálogo opcional | Funcionando no computador, sem hospedagem |
 | Laboratório | TypeScript no Node.js 24, com SQLite | Funcionando, com 17 testes |
 | Design | Penpot, com marca, componentes e 22 telas | Pronto para importar |
 
@@ -66,7 +67,10 @@ Para navegar pelas telas, importe [design/topo.penpot](design/topo.penpot) no [P
 
 **Projeto e dados**
 - [Produto e roteiro](docs/PRODUTO.md): decisões e próximas entregas
-- [Modelo SQLite](docs/SQLITE.md) e [migração inicial](db/001.sql)
+- [Arquitetura de dados e API](docs/ARQUITETURA.md): decisões, modelo e contratos
+- [API do catálogo](api/README.md): como rodar, testar e publicar
+- [Banco do perfil](db/perfil/001.sql) e [banco do aparelho](db/aparelho/001.sql), usados pelo aplicativo
+- [Modelo SQLite](docs/SQLITE.md) e [migração inicial](db/001.sql) do laboratório
 - [Cadastro e derivação](docs/DERIVACAO.md) e o [estudo de herança](estudos/heranca/README.md)
 
 **Desenvolvimento**

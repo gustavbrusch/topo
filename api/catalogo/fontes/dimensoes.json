@@ -1,0 +1,6 @@
+[
+  {"id": "apoio", "nome": "Apoio"},
+  {"id": "maos", "nome": "Posição das mãos"},
+  {"id": "pegada", "nome": "Pegada"},
+  {"id": "amplitude", "nome": "Amplitude"}
+]
